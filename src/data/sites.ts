@@ -33,11 +33,12 @@ function makeSlides(
   ]
 ): SiteSlide[] {
   const variants: SiteSlide['variant'][] = ['hero', 'workspace', 'curriculum', 'community'];
+  const base = import.meta.env.BASE_URL;
   return labels.map((item, idx) => ({
     id: `${siteId}-slide-${idx + 1}`,
     title: item.title,
     caption: item.caption,
-    imageUrl: `/previews/${siteId}-${idx + 1}.png`,
+    imageUrl: `${base}previews/${siteId}-${idx + 1}.png`,
     variant: variants[idx],
   }));
 }

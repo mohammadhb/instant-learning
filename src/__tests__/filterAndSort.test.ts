@@ -90,7 +90,7 @@ describe('filterAndSort utilities', () => {
       for (const slide of site.slides) {
         expect(seenIds.has(slide.id)).toBe(false);
         seenIds.add(slide.id);
-        expect(slide.imageUrl).toMatch(/^\/previews\/[a-z0-9-]+-[1-4]\.png$/);
+        expect(slide.imageUrl).toMatch(/^\.?\/previews\/[a-z0-9-]+-[1-4]\.png$/);
       }
     }
   });
