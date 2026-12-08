@@ -10,51 +10,57 @@ import {
 } from '../utils/filterAndSort';
 
 describe('filterAndSort utilities', () => {
-  it('returns all sites sorted by featuredRank by default', () => {
+  it('returns all 27 sites sorted by featuredRank by default', () => {
     const result = filterAndSortSites(LEARNING_SITES, DEFAULT_FILTER_STATE, new Set());
-    expect(result).toHaveLength(LEARNING_SITES.length);
-    expect(result.map((s) => s.id)).toEqual(['well-kept-secrets', 'designed-to-scale']);
+    expect(result).toHaveLength(27);
+    for (let i = 1; i < result.length; i++) {
+      expect(result[i - 1].featuredRank).toBeLessThanOrEqual(result[i].featuredRank);
+    }
   });
 
-  it('filters by category and supports sorting', () => {
+  it('filters by Simulators category and supports per-category sorting', () => {
     const result = filterAndSortSites(
       LEARNING_SITES,
-      { ...DEFAULT_FILTER_STATE, category: 'system-design', sort: 'az' },
+      { ...DEFAULT_FILTER_STATE, category: 'simulators', sort: 'az' },
       new Set()
     );
-    expect(result.map((s) => s.id)).toEqual(['designed-to-scale']);
+    expect(result.map((s) => s.id)).toEqual([
+      'fable-rover',
+      'systemdesignsimulator',
+      'techviz',
+    ]);
   });
 
   it('matches multi-word search across name, description, and tags', () => {
     const result = filterAndSortSites(
       LEARNING_SITES,
-      { ...DEFAULT_FILTER_STATE, search: 'https quantum' },
+      { ...DEFAULT_FILTER_STATE, search: 'mars rover' },
       new Set()
     );
-    expect(result.map((s) => s.id)).toEqual(['well-kept-secrets']);
+    expect(result.map((s) => s.id)).toEqual(['fable-rover']);
   });
 
   it('filters by pricing, difficulty level, and savedOnly', () => {
-    const saved = new Set(['designed-to-scale']);
+    const saved = new Set(['well-structured-queries', 'designed-to-scale']);
     const result = filterAndSortSites(
       LEARNING_SITES,
       {
         ...DEFAULT_FILTER_STATE,
         pricing: 'Free',
-        level: 'All Levels',
+        level: 'Beginner',
         savedOnly: true,
       },
       saved
     );
-    expect(result.map((s) => s.id)).toEqual(['designed-to-scale']);
+    expect(result.map((s) => s.id)).toEqual(['well-structured-queries']);
   });
 
-  it('sorts properly by popular, rating, newest, and alphabetical', () => {
+  it('sorts properly by popular and alphabetical', () => {
     const byPopular = sortSites(LEARNING_SITES, 'popular');
-    expect(byPopular[0].id).toBe('designed-to-scale');
+    expect(byPopular[0].learners).toBeGreaterThanOrEqual(byPopular[1].learners);
 
     const byAz = sortSites(LEARNING_SITES, 'az');
-    expect(byAz.map((s) => s.id)).toEqual(['designed-to-scale', 'well-kept-secrets']);
+    expect(byAz[0].id).toBe('backcountry-101');
   });
 
   it('computes accurate live per-category counts under active filters', () => {
@@ -63,17 +69,23 @@ describe('filterAndSort utilities', () => {
       { search: '', pricing: 'Free', level: 'all', savedOnly: false },
       new Set()
     );
-    expect(counts.all).toBe(2);
+    expect(counts.all).toBe(27);
+    expect(counts['system-design']).toBe(6);
+    expect(counts.simulators).toBe(3);
+    expect(counts.algorithms).toBe(3);
+    expect(counts['hardware-3d']).toBe(6);
     expect(counts.security).toBe(1);
-    expect(counts['system-design']).toBe(1);
+    expect(counts.databases).toBe(2);
+    expect(counts['dev-tools']).toBe(2);
+    expect(counts.explorables).toBe(4);
   });
 
   it('groups sites cleanly by category without empty groups', () => {
-    const onlySecurity = LEARNING_SITES.filter((s) => s.category === 'security');
-    const groups = groupSitesByCategory(onlySecurity);
+    const onlySimulators = LEARNING_SITES.filter((s) => s.category === 'simulators');
+    const groups = groupSitesByCategory(onlySimulators);
     expect(groups).toHaveLength(1);
-    expect(groups[0].category.id).toBe('security');
-    expect(groups[0].sites).toHaveLength(1);
+    expect(groups[0].category.id).toBe('simulators');
+    expect(groups[0].sites).toHaveLength(3);
   });
 
   it('formats learner counts cleanly', () => {

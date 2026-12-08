@@ -1,4 +1,12 @@
-export type CategoryId = 'security' | 'system-design';
+export type CategoryId =
+  | 'system-design'
+  | 'simulators'
+  | 'algorithms'
+  | 'hardware-3d'
+  | 'security'
+  | 'databases'
+  | 'dev-tools'
+  | 'explorables';
 
 export interface CategoryMeta {
   id: CategoryId;

@@ -10,7 +10,7 @@ describe('Instant Learning Gallery App', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('renders both real learning websites with title, description, and 4-slide carousels', () => {
+  it('renders all 27 curated learning websites with title, description, and 4-slide carousels', () => {
     render(<App />);
     expect(screen.getByTestId('results-count')).toHaveTextContent(
       `Showing ${LEARNING_SITES.length} sites`
@@ -21,10 +21,12 @@ describe('Instant Learning Gallery App', () => {
     expect(within(wksCard).getByText(/quantum computers/i)).toBeInTheDocument();
     expect(within(wksCard).getByText('1/4')).toBeInTheDocument();
 
-    const dtsCard = screen.getByTestId('site-card-designed-to-scale');
-    expect(within(dtsCard).getByText('Designed to Scale')).toBeInTheDocument();
-    expect(within(dtsCard).getByText(/load balancing, caching, sharding/i)).toBeInTheDocument();
-    expect(within(dtsCard).getByText('1/4')).toBeInTheDocument();
+    const fableCard = screen.getByTestId('site-card-fable-rover');
+    expect(within(fableCard).getByText('ER-6 Terrain Explorer')).toBeInTheDocument();
+    expect(within(fableCard).getByText(/rocker-bogie rover/i)).toBeInTheDocument();
+
+    const regexCard = screen.getByTestId('site-card-regexlearn');
+    expect(within(regexCard).getByText('Regex Learn')).toBeInTheDocument();
   });
 
   it('supports Instagram-style multi-photo carousel navigation (next, prev, dots) directly on a card', async () => {
@@ -34,74 +36,67 @@ describe('Instant Learning Gallery App', () => {
     const card = screen.getByTestId('site-card-well-kept-secrets');
     expect(within(card).getByText('1/4')).toBeInTheDocument();
 
-    // Click Next button
     await user.click(
       within(card).getByRole('button', { name: /Next image for Well-Kept Secrets/i })
     );
     expect(within(card).getByText('2/4')).toBeInTheDocument();
 
-    // Jump via pagination dot to slide 4
     await user.click(within(card).getByRole('tab', { name: /View slide 4:/i }));
     expect(within(card).getByText('4/4')).toBeInTheDocument();
 
-    // Click Previous button
     await user.click(
       within(card).getByRole('button', { name: /Previous image for Well-Kept Secrets/i })
     );
     expect(within(card).getByText('3/4')).toBeInTheDocument();
   });
 
-  it('filters by category, sorts results, and searches live', async () => {
+  it('filters by Simulators category, sorts within it, and searches live', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Sort A–Z (Designed to Scale comes before Well-Kept Secrets)
+    const categoryNav = screen.getByRole('navigation', { name: /Learning categories/i });
+    await user.click(within(categoryNav).getByRole('button', { name: /Simulators/i }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Simulators');
+    expect(screen.getByTestId('results-count')).toHaveTextContent('Showing 3 sites');
+
     await user.click(screen.getByRole('button', { name: /Sort by:/i }));
     await user.click(screen.getByRole('option', { name: /Alphabetical/i }));
     const sortedCards = screen.getAllByTestId(/^site-card-/);
-    expect(sortedCards[0]).toHaveAttribute('data-testid', 'site-card-designed-to-scale');
+    expect(sortedCards[0]).toHaveAttribute('data-testid', 'site-card-fable-rover');
 
-    // Filter to Security & Cryptography via CategoryBar
-    const categoryNav = screen.getByRole('navigation', { name: /Learning categories/i });
-    await user.click(within(categoryNav).getByRole('button', { name: /Security & Cryptography/i }));
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Security & Cryptography');
-    expect(screen.getByTestId('results-count')).toHaveTextContent('Showing 1 site');
-    expect(screen.getByTestId('site-card-well-kept-secrets')).toBeInTheDocument();
-
-    // Search for a non-matching term inside that category
     const searchInput = screen.getByRole('searchbox', { name: /Search learning websites/i });
-    await user.type(searchInput, 'sharding');
-    expect(screen.getByText(/No matching learning sites/i)).toBeInTheDocument();
+    await user.type(searchInput, 'consensus');
+    expect(screen.getByTestId('results-count')).toHaveTextContent('Showing 1 site');
+    expect(screen.getByTestId('site-card-systemdesignsimulator')).toBeInTheDocument();
   });
 
   it('supports saving bookmarks and toggling Saved only view', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const card = screen.getByTestId('site-card-designed-to-scale');
-    await user.click(within(card).getByRole('button', { name: /Save Designed to Scale/i }));
+    const card = screen.getByTestId('site-card-explainshell');
+    await user.click(within(card).getByRole('button', { name: /Save explainshell/i }));
 
-    // Toggle Saved filter in header
     const header = screen.getByRole('banner');
     await user.click(within(header).getByRole('button', { name: /Saved/i }));
     expect(screen.getByTestId('results-count')).toHaveTextContent('Showing 1 site');
-    expect(screen.getByTestId('site-card-designed-to-scale')).toBeInTheDocument();
+    expect(screen.getByTestId('site-card-explainshell')).toBeInTheDocument();
   });
 
   it('opens and closes the expanded detail modal with real external link', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    const card = screen.getByTestId('site-card-designed-to-scale');
+    const card = screen.getByTestId('site-card-ciechanowski');
     await user.click(
-      within(card).getByRole('button', { name: /Expand Designed to Scale gallery/i })
+      within(card).getByRole('button', { name: /Expand Bartosz Ciechanowski gallery/i })
     );
 
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('Designed to Scale')).toBeInTheDocument();
+    expect(within(dialog).getByText('Bartosz Ciechanowski')).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /Visit Website/i })).toHaveAttribute(
       'href',
-      'https://designed-to-scale.vercel.app/'
+      'https://ciechanow.ski/'
     );
 
     await user.keyboard('{Escape}');

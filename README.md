@@ -4,12 +4,16 @@ A curated, searchable gallery of interactive websites for learning — featuring
 
 ![Instant Learning Gallery Cover](docs/cover.png)
 
-## Featured Learning Sites
+## Featured Learning Sites (27 Curated Platforms)
 
-| Site | Category | Description |
-| --- | --- | --- |
-| **[Well-Kept Secrets](https://well-kept-secrets.vercel.app/)** | Security & Cryptography | Visual explainer of how the world’s systems are kept secure — from early ciphers to HTTPS, Bitcoin, passkeys, AI, and quantum computers. |
-| **[Designed to Scale](https://designed-to-scale.vercel.app/)** | System Design | Interactive system design course with animated step-through diagrams for load balancing, caching, sharding, consensus, queues, and whole-system architectures. |
+- **System Design & Infra**: [Designed to Scale](https://designed-to-scale.vercel.app/), [Protocol Explorer](https://protocol-explorer-alpha.vercel.app/), [Infra X-Ray](https://infraxray.com/), [System Design Atlas](https://sdatlas.vercel.app/), [Systemly](https://system-design-lld-hld.vercel.app/), [BreakStack](https://breakstack.dev/)
+- **Simulators**: [ER-6 Terrain Explorer](https://fable-rover.vercel.app/), [System Design Simulator](https://systemdesignsimulator.org/), [TechViz Hub](https://techviz.dev/)
+- **Algorithms & CS**: [Byte-Sized Algorithms](https://byte-sized-algorithms.vercel.app/), [VisuAlgo](https://visualgo.net/), [Red Blob Games](https://www.redblobgames.com/)
+- **Hardware & 3D Engineering**: [RoverKit](https://roverkit.vercel.app/), [Learn Arduino](https://learn-arduino-red.vercel.app/), [Learn ESP32](https://learn-esp32.vercel.app/), [Electronics 101](https://electronics-101-six.vercel.app/), [How It's Wired](https://how-its-wired.vercel.app/), [Spark to Wheels](https://spark-to-wheels.vercel.app/)
+- **Security & Cryptography**: [Well-Kept Secrets](https://well-kept-secrets.vercel.app/)
+- **Databases & SQL**: [Well-Structured Queries](https://well-structured-queries.vercel.app/), [SQL Murder Mystery](https://mystery.knightlab.com/)
+- **CLI, Regex & Tools**: [Regex Learn](https://regexlearn.com/), [explainshell](https://explainshell.com/)
+- **Explorable Explanations**: [Bartosz Ciechanowski](https://ciechanow.ski/), [Explorable Explanations](https://explorabl.es/), [Nicky Case](https://ncase.me/), [Backcountry 101](https://backcountry-101.vercel.app/)
 
 ## Features
 
