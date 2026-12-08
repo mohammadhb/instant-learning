@@ -6,7 +6,7 @@
     <title>Instant Learning — Curated Gallery of Learning Websites</title>
     <meta
       name="description"
-      content="Explore a curated, searchable gallery of the best websites for learning across coding, design, math, AI, languages, humanities, music, and productivity."
+      content="Explore a curated, searchable gallery of interactive learning websites with multi-photo previews, category filters, and sorting."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,8 +14,123 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      try {
+        var stored = localStorage.getItem('instant-learning:theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      #initial-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        color: #09090b;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+      }
+      html.dark #initial-splash {
+        background: #09090b;
+        color: #fafafa;
+      }
+      #initial-splash .mark {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        background: #09090b;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+      }
+      html.dark #initial-splash .mark {
+        background: #f4f4f5;
+        color: #09090b;
+      }
+      #initial-splash .title {
+        margin: 14px 0 2px;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      #initial-splash .sub {
+        margin: 0;
+        font-size: 12px;
+        color: #71717a;
+      }
+      #initial-splash .bar {
+        margin-top: 14px;
+        width: 112px;
+        height: 4px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: #e4e4e7;
+      }
+      html.dark #initial-splash .bar {
+        background: #27272a;
+      }
+      #initial-splash .bar-fill {
+        width: 50%;
+        height: 100%;
+        border-radius: 999px;
+        background: currentColor;
+        animation: il-bar 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes il-ring {
+        from { stroke-dashoffset: 164; opacity: 0.35; }
+        to { stroke-dashoffset: 0; opacity: 1; }
+      }
+      @keyframes il-needle {
+        0% { transform: rotate(-125deg) scale(0.7); opacity: 0; }
+        55% { transform: rotate(16deg) scale(1.04); opacity: 1; }
+        80% { transform: rotate(-6deg) scale(1); }
+        100% { transform: rotate(0deg) scale(1); opacity: 1; }
+      }
+      @keyframes il-bar {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(220%); }
+      }
+      #initial-splash .ring {
+        stroke-dasharray: 164;
+        stroke-dashoffset: 164;
+        animation: il-ring 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      #initial-splash .needle {
+        transform-origin: 24px 24px;
+        animation: il-needle 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #initial-splash .ring,
+        #initial-splash .needle,
+        #initial-splash .bar-fill {
+          animation: none;
+          stroke-dashoffset: 0;
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
-  <body class="bg-white text-zinc-950 antialiased selection:bg-zinc-900 selection:text-white">
+  <body class="bg-white text-zinc-950 antialiased selection:bg-zinc-900 selection:text-white dark:bg-zinc-950 dark:text-zinc-50 dark:selection:bg-zinc-100 dark:selection:text-zinc-950">
+    <div id="initial-splash" aria-hidden="true">
+      <div class="mark">
+        <svg viewBox="0 0 48 48" width="36" height="36" fill="none">
+          <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" class="ring" />
+          <polygon points="31.5,16.5 26.8,26.8 16.5,31.5 21.2,21.2" fill="currentColor" class="needle" />
+        </svg>
+      </div>
+      <p class="title">Instant Learning</p>
+      <p class="sub">Curated interactive learning sites</p>
+      <div class="bar"><div class="bar-fill"></div></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

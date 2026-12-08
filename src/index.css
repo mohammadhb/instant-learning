@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -16,9 +17,14 @@
     background-color: #ffffff;
     color: #09090b;
   }
+
+  html.dark body {
+    background-color: #09090b;
+    color: #fafafa;
+  }
 }
 
-/* Hide scrollbars cleanly for Instagram-style horizontal swipe carousels & category pill bar */
+/* Hide scrollbars cleanly for Instagram-style horizontal swipe carousels & category tabs */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -29,5 +35,103 @@
 
 /* Smooth focus ring for keyboard accessibility */
 .focus-ring {
-  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2 dark:focus-visible:ring-zinc-100 dark:focus-visible:ring-offset-zinc-950;
+}
+
+/* Animated splash screen logo keyframes */
+@keyframes splash-ring {
+  0% {
+    stroke-dashoffset: 164;
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes splash-needle {
+  0% {
+    transform: rotate(-125deg) scale(0.7);
+    opacity: 0;
+  }
+  55% {
+    transform: rotate(16deg) scale(1.04);
+    opacity: 1;
+  }
+  80% {
+    transform: rotate(-6deg) scale(1);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes splash-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-splash-ring {
+  stroke-dasharray: 164;
+  stroke-dashoffset: 164;
+  animation: splash-ring 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-splash-needle {
+  transform-origin: 24px 24px;
+  animation: splash-needle 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.animate-splash-bar {
+  animation: splash-bar 0.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Category directional slide transition (Variant 1) */
+@keyframes category-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes category-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-category-slide-next {
+  animation: category-slide-next 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-category-slide-prev {
+  animation: category-slide-prev 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-splash-ring,
+  .animate-splash-needle,
+  .animate-splash-bar,
+  .animate-category-slide-next,
+  .animate-category-slide-prev {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: none;
+  }
 }

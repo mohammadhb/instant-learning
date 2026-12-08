@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { CategoryBar } from './components/CategoryBar';
 import { EmptyState } from './components/EmptyState';
 import { FilterToolbar } from './components/FilterToolbar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { SiteCard } from './components/SiteCard';
 import { SiteDetailModal } from './components/SiteDetailModal';
-import { CATEGORY_MAP, LEARNING_SITES } from './data/sites';
+import { SplashScreen } from './components/SplashScreen';
+import { CATEGORIES, LEARNING_SITES } from './data/sites';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useGalleryQueryState } from './hooks/useGalleryQueryState';
+import { useTheme } from './hooks/useTheme';
 import type { LearningSite } from './types/learning';
 import {
   filterAndSortSites,
@@ -17,10 +18,31 @@ import {
   groupSitesByCategory,
 } from './utils/filterAndSort';
 
+const CATEGORY_ORDER: string[] = ['all', ...CATEGORIES.map((c) => c.id)];
+
 export function App() {
   const { filters, updateFilter, resetFilters } = useGalleryQueryState();
   const { bookmarkedIds, bookmarkCount, toggleBookmark } = useBookmarks();
+  const { isDark, toggleTheme } = useTheme();
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const [categoryMotion, setCategoryMotion] = useState<{
+    direction: 'next' | 'prev';
+    transitionKey: number;
+  }>({ direction: 'next', transitionKey: 0 });
+  const prevCategoryRef = useRef(filters.category);
+
+  useEffect(() => {
+    if (prevCategoryRef.current !== filters.category) {
+      const prevIdx = CATEGORY_ORDER.indexOf(prevCategoryRef.current);
+      const nextIdx = CATEGORY_ORDER.indexOf(filters.category);
+      setCategoryMotion((prev) => ({
+        direction: nextIdx >= prevIdx ? 'next' : 'prev',
+        transitionKey: prev.transitionKey + 1,
+      }));
+      prevCategoryRef.current = filters.category;
+    }
+  }, [filters.category]);
 
   const [modalState, setModalState] = useState<{
     site: LearningSite | null;
@@ -73,53 +95,35 @@ export function App() {
     return groupSitesByCategory(visibleSites);
   }, [filters.category, filters.viewMode, visibleSites]);
 
-  const activeCategoryMeta =
-    filters.category !== 'all' ? CATEGORY_MAP[filters.category] : null;
-
   return (
-    <div className="flex min-h-screen flex-col bg-white text-zinc-950">
+    <div className="flex min-h-screen flex-col bg-white text-zinc-950 transition-colors dark:bg-zinc-950 dark:text-zinc-50">
+      <SplashScreen />
+
       <Header
         search={filters.search}
+        totalSites={LEARNING_SITES.length}
+        category={filters.category}
         onSearchChange={(val) => updateFilter('search', val)}
+        onCategoryChange={(cat) => updateFilter('category', cat)}
         savedOnly={filters.savedOnly}
         bookmarkCount={bookmarkCount}
         onToggleSavedOnly={() => updateFilter('savedOnly', !filters.savedOnly)}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
         onResetHome={resetFilters}
         searchInputRef={searchInputRef}
       />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 sm:px-6 lg:px-8">
-        {/* Compact Editorial Intro / Active Category Heading */}
-        <section className="mb-5">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-zinc-950 sm:text-[28px]">
-                {activeCategoryMeta
-                  ? activeCategoryMeta.label
-                  : 'Discover the best websites for learning'}
-              </h1>
-              <p className="mt-1 max-w-2xl text-sm text-zinc-500">
-                {activeCategoryMeta
-                  ? activeCategoryMeta.description
-                  : 'Browse curated interactive learning platforms. Swipe through each site’s multi-photo preview right on the card, filter by category, and sort your way.'}
-              </p>
-            </div>
-          </div>
-        </section>
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 sm:px-6 lg:px-9">
+        <h1 className="sr-only">
+          Instant Learning — Curated Gallery of Interactive Learning Websites
+        </h1>
 
-        {/* Category Pill Bar */}
-        <section className="mb-4">
-          <CategoryBar
-            selectedCategory={filters.category}
-            counts={categoryCounts}
-            onSelectCategory={(cat) => updateFilter('category', cat)}
-          />
-        </section>
-
-        {/* Filter & Sort Toolbar */}
-        <section className="mb-7">
+        {/* Single-Row Toolbar: Custom Sort Dropdown + Category Tabs + Filters Popover */}
+        <section className="mb-6">
           <FilterToolbar
             filters={filters}
+            counts={categoryCounts}
             totalResults={visibleSites.length}
             onUpdateFilter={updateFilter}
             onResetFilters={resetFilters}
@@ -143,35 +147,36 @@ export function App() {
                       />
                       <h2
                         id={`section-${category.id}`}
-                        className="text-lg font-bold tracking-tight text-zinc-950"
+                        className="text-base font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
                       >
                         {category.label}
                       </h2>
-                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-zinc-600">
+                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                         {sites.length}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-zinc-500">{category.description}</p>
+                    <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                      {category.description}
+                    </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => updateFilter('category', category.id)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-ring"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 focus-ring"
                   >
                     <span>Explore {category.shortLabel}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 gap-x-6 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {sites.map((site) => (
                     <SiteCard
                       key={site.id}
                       site={site}
                       isBookmarked={bookmarkedIds.has(site.id)}
                       onToggleBookmark={toggleBookmark}
-                      onSelectCategory={(cat) => updateFilter('category', cat)}
                       onOpenDetail={(selected, slideIndex) =>
                         setModalState({ site: selected, slideIndex })
                       }
@@ -183,20 +188,36 @@ export function App() {
           </div>
         ) : (
           <div
-            className="grid grid-cols-1 gap-x-6 gap-y-9 md:grid-cols-2 xl:grid-cols-3"
+            key={`${filters.category}-${categoryMotion.transitionKey}`}
+            className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
             data-testid="grid-gallery"
+            data-slide-direction={categoryMotion.transitionKey > 0 ? categoryMotion.direction : 'none'}
           >
-            {visibleSites.map((site) => (
-              <SiteCard
+            {visibleSites.map((site, idx) => (
+              <div
                 key={site.id}
-                site={site}
-                isBookmarked={bookmarkedIds.has(site.id)}
-                onToggleBookmark={toggleBookmark}
-                onSelectCategory={(cat) => updateFilter('category', cat)}
-                onOpenDetail={(selected, slideIndex) =>
-                  setModalState({ site: selected, slideIndex })
+                className={
+                  categoryMotion.transitionKey > 0
+                    ? categoryMotion.direction === 'next'
+                      ? 'animate-category-slide-next'
+                      : 'animate-category-slide-prev'
+                    : undefined
                 }
-              />
+                style={
+                  categoryMotion.transitionKey > 0
+                    ? { animationDelay: `${Math.min(idx, 7) * 24}ms` }
+                    : undefined
+                }
+              >
+                <SiteCard
+                  site={site}
+                  isBookmarked={bookmarkedIds.has(site.id)}
+                  onToggleBookmark={toggleBookmark}
+                  onOpenDetail={(selected, slideIndex) =>
+                    setModalState({ site: selected, slideIndex })
+                  }
+                />
+              </div>
             ))}
           </div>
         )}

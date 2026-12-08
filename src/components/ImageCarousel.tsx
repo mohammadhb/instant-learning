@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import type { SiteSlide } from '../types/learning';
+import { BlurImage } from './BlurImage';
 
 interface ImageCarouselProps {
   siteName: string;
@@ -53,7 +54,6 @@ export function ImageCarousel({
     [total, onSlideChange]
   );
 
-  // Sync when initialIndex changes (e.g., opening modal at a specific slide)
   useEffect(() => {
     setActiveIndex(initialIndex);
     const el = trackRef.current;
@@ -117,7 +117,7 @@ export function ImageCarousel({
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
-      {/* Horizontal Scroll-Snap Track (Instagram Multi-Photo Style) */}
+      {/* Horizontal Scroll-Snap Track with Blur-Up Lazy Images */}
       <div
         ref={trackRef}
         onScroll={handleScroll}
@@ -126,7 +126,7 @@ export function ImageCarousel({
         onPointerCancel={() => {
           dragStartX.current = null;
         }}
-        className={`flex w-full overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar rounded-xl bg-zinc-200/70 ring-1 ring-black/5 ${aspectClass}`}
+        className={`flex w-full overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar rounded-xl bg-zinc-200/70 ring-1 ring-black/5 dark:bg-zinc-800 dark:ring-white/10 ${aspectClass}`}
       >
         {slides.map((slide, idx) => (
           <div
@@ -136,23 +136,19 @@ export function ImageCarousel({
             aria-label={`${idx + 1} of ${total}: ${slide.title}`}
             className="relative h-full w-full min-w-full shrink-0 snap-start snap-always overflow-hidden"
           >
-            <img
+            <BlurImage
               src={slide.imageUrl}
               alt={`${siteName} — ${slide.title}: ${slide.caption}`}
-              loading={idx === 0 ? 'eager' : 'lazy'}
-              draggable={false}
               onClick={() => {
                 if (!didDrag.current) onExpand?.(idx);
               }}
-              className={`h-full w-full object-cover transition-transform duration-300 ${
-                onExpand ? 'cursor-zoom-in' : ''
-              }`}
+              className={onExpand ? 'cursor-zoom-in' : ''}
             />
           </div>
         ))}
       </div>
 
-      {/* Top-Left Slot (e.g. Editor's Pick badge) */}
+      {/* Top-Left Slot */}
       {topLeftSlot && (
         <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex items-center gap-1.5">
           {topLeftSlot}
@@ -184,7 +180,7 @@ export function ImageCarousel({
         {topRightExtraSlot}
       </div>
 
-      {/* Floating Previous Button (Instagram / Zillow Style) */}
+      {/* Floating Previous Button */}
       {clampedIndex > 0 && (
         <button
           type="button"
@@ -193,13 +189,13 @@ export function ImageCarousel({
             scrollToSlide(clampedIndex - 1);
           }}
           aria-label={`Previous image for ${siteName}`}
-          className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-md ring-1 ring-black/10 transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover/carousel:opacity-100 focus-visible:opacity-100 focus-ring"
+          className="absolute left-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-md ring-1 ring-black/10 transition-all hover:scale-105 hover:bg-white dark:bg-zinc-900/95 dark:text-zinc-100 dark:ring-white/15 dark:hover:bg-zinc-900 sm:opacity-0 sm:group-hover/carousel:opacity-100 focus-visible:opacity-100 focus-ring"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
       )}
 
-      {/* Floating Next Button (Instagram / Zillow Style) */}
+      {/* Floating Next Button */}
       {clampedIndex < total - 1 && (
         <button
           type="button"
@@ -208,20 +204,20 @@ export function ImageCarousel({
             scrollToSlide(clampedIndex + 1);
           }}
           aria-label={`Next image for ${siteName}`}
-          className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-md ring-1 ring-black/10 transition-all hover:scale-105 hover:bg-white sm:opacity-0 sm:group-hover/carousel:opacity-100 focus-visible:opacity-100 focus-ring"
+          className="absolute right-2.5 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-md ring-1 ring-black/10 transition-all hover:scale-105 hover:bg-white dark:bg-zinc-900/95 dark:text-zinc-100 dark:ring-white/15 dark:hover:bg-zinc-900 sm:opacity-0 sm:group-hover/carousel:opacity-100 focus-visible:opacity-100 focus-ring"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
       )}
 
-      {/* Bottom Slide Title Caption (subtle on hover) */}
+      {/* Bottom Slide Title Caption */}
       {currentSlide && (
         <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 max-w-[55%] truncate rounded-full bg-zinc-950/70 px-2.5 py-0.5 text-[11px] font-medium text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover/carousel:opacity-100">
           {currentSlide.title}
         </div>
       )}
 
-      {/* Bottom-Center Instagram Pagination Dots */}
+      {/* Bottom-Center Pagination Dots */}
       <div
         className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-zinc-950/55 px-2 py-1 backdrop-blur-md"
         role="tablist"
