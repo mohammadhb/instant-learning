@@ -1,14 +1,19 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { LEARNING_SITES } from '../data/sites';
 
 describe('Instant Learning Gallery App', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
     document.documentElement.classList.remove('dark');
     window.history.replaceState(null, '', '/');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('renders all 27 curated learning websites with title, tagline, and 4-slide carousels', () => {
@@ -173,5 +178,25 @@ describe('Instant Learning Gallery App', () => {
     // Moving backward along the category tabs triggers "prev" slide direction
     await user.click(within(categoryNav).getByRole('button', { name: /Discover/i }));
     expect(screen.getByTestId('grid-gallery')).toHaveAttribute('data-slide-direction', 'prev');
+  });
+
+  it('displays live GitHub star and fork counts in the header and footer', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({ stargazers_count: 142, forks_count: 28 }),
+    } as Response);
+
+    render(<App />);
+
+    expect(await screen.findByTestId('github-stars-count')).toHaveTextContent('142');
+    expect(screen.getByTestId('github-forks-count')).toHaveTextContent('28');
+
+    const header = screen.getByRole('banner');
+    expect(
+      within(header).getByRole('link', { name: /Star Instant Learning on GitHub/i })
+    ).toHaveAttribute('href', 'https://github.com/mohammadhb/instant-learning');
+    expect(
+      within(header).getByRole('link', { name: /Fork Instant Learning on GitHub/i })
+    ).toHaveAttribute('href', 'https://github.com/mohammadhb/instant-learning/fork');
   });
 });

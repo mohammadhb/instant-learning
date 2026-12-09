@@ -10,6 +10,7 @@ import { SplashScreen } from './components/SplashScreen';
 import { CATEGORIES, LEARNING_SITES } from './data/sites';
 import { useBookmarks } from './hooks/useBookmarks';
 import { useGalleryQueryState } from './hooks/useGalleryQueryState';
+import { useGitHubStats } from './hooks/useGitHubStats';
 import { useTheme } from './hooks/useTheme';
 import type { LearningSite } from './types/learning';
 import {
@@ -24,6 +25,7 @@ export function App() {
   const { filters, updateFilter, resetFilters } = useGalleryQueryState();
   const { bookmarkedIds, bookmarkCount, toggleBookmark } = useBookmarks();
   const { isDark, toggleTheme } = useTheme();
+  const githubStats = useGitHubStats();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [categoryMotion, setCategoryMotion] = useState<{
@@ -110,6 +112,7 @@ export function App() {
         onToggleSavedOnly={() => updateFilter('savedOnly', !filters.savedOnly)}
         isDark={isDark}
         onToggleTheme={toggleTheme}
+        githubStats={githubStats}
         onResetHome={resetFilters}
         searchInputRef={searchInputRef}
       />
@@ -223,7 +226,7 @@ export function App() {
         )}
       </main>
 
-      <Footer />
+      <Footer githubStats={githubStats} />
 
       <SiteDetailModal
         site={modalState.site}

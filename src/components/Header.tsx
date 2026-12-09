@@ -1,7 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bookmark, Check, ChevronDown, Compass, Moon, Search, Sun, X } from 'lucide-react';
+import {
+  Bookmark,
+  Check,
+  ChevronDown,
+  Compass,
+  GitFork,
+  Moon,
+  Search,
+  Star,
+  Sun,
+  X,
+} from 'lucide-react';
 import type { RefObject } from 'react';
 import { CATEGORIES, CATEGORY_MAP } from '../data/sites';
+import {
+  formatGitHubCount,
+  GITHUB_FORK_URL,
+  GITHUB_REPO_URL,
+  type GitHubStats,
+} from '../hooks/useGitHubStats';
 import type { CategoryId } from '../types/learning';
 
 interface HeaderProps {
@@ -15,6 +32,7 @@ interface HeaderProps {
   onToggleSavedOnly: () => void;
   isDark: boolean;
   onToggleTheme: () => void;
+  githubStats: GitHubStats;
   onResetHome: () => void;
   searchInputRef: RefObject<HTMLInputElement | null>;
 }
@@ -30,6 +48,7 @@ export function Header({
   onToggleSavedOnly,
   isDark,
   onToggleTheme,
+  githubStats,
   onResetHome,
   searchInputRef,
 }: HeaderProps) {
@@ -198,8 +217,74 @@ export function Header({
           </div>
         </div>
 
-        {/* Right Actions: Theme Toggle + High-Contrast Saved */}
-        <div className="flex shrink-0 items-center gap-2.5">
+        {/* Right Actions: GitHub Stars & Forks + Theme Toggle + High-Contrast Saved */}
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="inline-flex h-10 shrink-0 items-center overflow-hidden rounded-full border border-zinc-200 bg-white text-[12.5px] font-semibold text-zinc-700 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700">
+            <a
+              href={GITHUB_REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={
+                githubStats.stars !== null
+                  ? `Star Instant Learning on GitHub (${githubStats.stars} stars)`
+                  : 'Star Instant Learning on GitHub'
+              }
+              title="Star on GitHub"
+              className="group inline-flex h-full items-center justify-center gap-1.5 px-2.5 transition-colors hover:bg-zinc-50 hover:text-zinc-950 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 md:px-3 focus-ring"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-4 w-4 shrink-0"
+                aria-hidden="true"
+              >
+                <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+              </svg>
+              <Star
+                className="hidden h-3.5 w-3.5 text-amber-500 transition-colors group-hover:fill-amber-400 md:inline"
+                aria-hidden="true"
+              />
+              <span className="hidden md:inline">Star</span>
+              {githubStats.stars !== null && (
+                <span
+                  data-testid="github-stars-count"
+                  className="hidden rounded-full bg-zinc-100 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 md:inline-flex"
+                >
+                  {formatGitHubCount(githubStats.stars)}
+                </span>
+              )}
+            </a>
+
+            <span
+              className="hidden h-4 w-px bg-zinc-200 dark:bg-zinc-800 lg:block"
+              aria-hidden="true"
+            />
+
+            <a
+              href={GITHUB_FORK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={
+                githubStats.forks !== null
+                  ? `Fork Instant Learning on GitHub (${githubStats.forks} forks)`
+                  : 'Fork Instant Learning on GitHub'
+              }
+              title="Fork on GitHub"
+              className="hidden h-full items-center gap-1.5 px-3 transition-colors hover:bg-zinc-50 hover:text-zinc-950 dark:hover:bg-zinc-800 dark:hover:text-zinc-50 lg:inline-flex focus-ring"
+            >
+              <GitFork className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
+              <span>Fork</span>
+              {githubStats.forks !== null && (
+                <span
+                  data-testid="github-forks-count"
+                  className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                >
+                  {formatGitHubCount(githubStats.forks)}
+                </span>
+              )}
+            </a>
+          </div>
+
           <button
             type="button"
             onClick={onToggleTheme}
